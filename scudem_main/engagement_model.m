@@ -3,22 +3,28 @@
 % Simulates the effects of teacher training on student engagement
 % and student skill development.
 
-clear; clc; close all;
+clear; clc; %close all;
 
 %% Model Parameters (Unknown - to be calibrated)
 
 % Engagement parameters
 epsilon = 1;    % Maximum engagement
-r       = 0.5;    % Engagement growth rate
-lambda  = 0.3;    % Engagement decay rate
+r       = 0.25;    % Engagement growth rate
+lambda  = 0.2;    % Engagement decay rate
 s_g     = 0.6;    % Grade-dependent student responsiveness
 
 % Learning parameters
-n       = 0.5;    % Learning rate
+n       = 0.25;    % Learning rate
 theta   = 1.5;    % Learning exponent
 
-% Teacher training
-u = @(t) 0.5;     % Fraction of teachers trained at time t [0,1]
+%% Teacher Training Function
+age_segments = [5, 10, 15, 20, 25];
+trained_percents = [1 0.75 0.8 0.25 0.2];
+u = @(t) trained_percents(1)*(t >= age_segments(1) & t < age_segments(2)) + ...
+         trained_percents(2)*(t >= age_segments(2) & t < age_segments(3)) + ...
+         trained_percents(3)*(t >= age_segments(3) & t < age_segments(4)) + ...
+         trained_percents(4)*(t >= age_segments(4) & t < age_segments(5)) + ...
+         trained_percents(5)*(t >= age_segments(5));
 
 %% Initial Conditions
 
@@ -62,6 +68,7 @@ subplot(3,1,1)
 plot(t,E,'LineWidth',2);
 ylabel('Engagement (E)');
 title('Student Engagement and Learning Model');
+ylim([0 epsilon])
 grid on;
 
 subplot(3,1,2)
@@ -78,3 +85,14 @@ xlabel('Time (Years)');
 ylabel('Skill Difference');
 title('Impact of Teacher Training');
 grid on;
+
+%%
+t_plot = linspace(tspan(1), tspan(2), 500);
+
+figure;
+stairs(t_plot, u(t_plot), 'LineWidth', 2);
+xlabel('Time (Years)');
+ylabel('Fraction of Trained Teachers');
+ylim([0 1.1]);
+grid on;
+title('Teacher Training Schedule');
