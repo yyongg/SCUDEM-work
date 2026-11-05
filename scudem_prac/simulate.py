@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from model import FloatArray, IntArray, Params, draw_excels, herd_success, species_sizes
+from scudem_prac.model import FloatArray, IntArray, Params, draw_excels, herd_success, species_sizes
 
 
 @dataclass

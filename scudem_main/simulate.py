@@ -24,7 +24,7 @@ class ScenarioResult:
 
     @property
     def lifetime(self) -> float:
-        return lifetime_potential(self.ages, self.p)
+        return float(lifetime_potential(self.ages, self.p))
 
 
 def run(params: Params, name: str, grades: list[int]) -> ScenarioResult:

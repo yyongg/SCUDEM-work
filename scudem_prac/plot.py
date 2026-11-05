@@ -10,8 +10,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 
-from model import Params
-from simulate import SweepResult, run_sweep
+from scudem_prac.model import Params
+from scudem_prac.simulate import SweepResult, run_sweep
 
 
 def plot_sweeps(results: list[SweepResult], ax: Axes | None = None) -> Axes:
