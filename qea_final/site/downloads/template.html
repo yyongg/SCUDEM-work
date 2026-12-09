@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Should We Train?</title>
+<meta name="claude:search" content="A QEA3 final project report and course assignment on a differential-equation model of teacher training in non-verbal communication. Readers follow the derivation, analytical and numerical solutions, plots and a cost-benefit analysis of which school grades to train, then work through a problem set with fold-out solutions. Styled like a journal article with figures and typeset equations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact journal article for course staff and a portfolio.
+   IDEA: a printed research article with a worked problem set bound in the back.
+   PICTURE: the headline result itself, value per $1,000 for each grade, drawn as HTML bars.
+   COLOUR and TYPE: white page, ink #14110f, ultramarine #1d2bd8 accent; Spectral for prose, Inter for labels.
+   LAYOUT: one reading column, figures breaking wider, a sticky row of section links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--ink2:light-dark(#5b5a63,#a6a6b8);--acc:light-dark(#1d2bd8,#8f98ff);--acc2:light-dark(#f47230,#f08a55);--zone:light-dark(#f1f3fd,#161a2c);--rule:light-dark(#dfe1ea,#2a2d40);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--base:light-dark(#8a8a8a,#9c9c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Spectral,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.12;text-wrap:balance}h2{font-size:32px;margin:0 0 .5em}h3{font-size:22px;margin:1.8em 0 .4em}
+.sans,nav,table,figcaption,summary,.kicker{font-family:Inter,system-ui,sans-serif}
+a{color:var(--acc)}code{font-size:.88em;overflow-wrap:anywhere}pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}.wide{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--rule);padding:clamp(32px,5vw,64px) 0 32px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+header h1{font-size:clamp(34px,5vw,52px);margin:.2em 0 .3em;line-height:1.05}
+.kicker{font-size:14px;color:var(--ink2)}.lede{font-size:19px}
+.byline{font-size:14px;color:var(--ink2);font-family:Inter,sans-serif;margin-top:18px}
+.chart{background:var(--zone);border-radius:6px;padding:18px 18px 12px}
+.chart h2{font:600 16px/1.3 Inter,sans-serif;margin:0 0 4px}.chart p{font:13px/1.4 Inter,sans-serif;color:var(--ink2);margin:0 0 12px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 5.4em;gap:8px;align-items:center;font:13px Inter,sans-serif;margin:3px 0}
+.row .g{color:var(--ink2);text-align:right}.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:2px}.bar{height:8px;border-radius:0 4px 4px 0}
+.b0{background:var(--acc)}.b1{background:var(--acc2)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font:13px Inter,sans-serif;color:var(--ink2);margin-top:10px}.key i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px}
+</style>
+<header>
+ <div class="wide hero">
+  <div>
+   <div class="kicker">QEA3 final project · course application + course assignment</div>
+   <h1>Who should we train? Kindergarten first</h1>
+   <p class="lede">A district can pay to train teachers in non-verbal communication. Two coupled first-order ODEs (engagement driving learning potential) show that, for the same money, training the earliest grades buys between 2 and 10 times the benefit of training grade 12, and that the best plan at every budget starts at kindergarten and works upward.</p>
+   <p class="byline">Adapted from our SCUDEM XI 2026 Problem C submission (Team 26106: Yixin Zhou, Yoh Morita, Yong Lu; coach Jack Barotta), Olin College of Engineering.</p>
+  </div>
+  <div class="chart" aria-label="Value for money by grade">
+   <h2>Benefit per $1,000 of training, one grade at a time</h2>
+   <p>Potential-years gained per student, relative to an untrained baseline</p>
+   <div id="vfm"></div>
+   <div class="key"><span><i class="b0"></i>engagement never fades (λ = 0)</span><span><i class="b1"></i>engagement fades (λ = 0.2 / yr, base case)</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;white-space:nowrap;padding:8px max(5vw,16px);max-width:1080px;margin:0 auto}
+nav a{flex:none;font-size:14px;text-decoration:none;color:var(--ink2);padding:10px 10px;border-radius:4px}
+nav a:hover,nav a:focus-visible{color:var(--acc);background:var(--zone);outline:none}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav><div class="scroll">
+ <a href="#intro">Introduction</a><a href="#value">Value</a><a href="#derivation">Derivation</a><a href="#intuition">Intuition</a><a href="#solution">Solution</a><a href="#results">Results</a><a href="#explore">Explorer</a><a href="#recommendation">Recommendation</a><a href="#limits">Limitations</a><a href="#assignment">Assignment</a><a href="#files">Source files</a>
+</div></nav>
+
+<style>
+section{padding:clamp(28px,4vw,56px) 0;border-bottom:1px solid var(--rule)}
+figure{margin:28px auto;max-width:1080px;padding:0 max(5vw,16px)}
+figure img{width:100%;height:auto;display:block;background:#fff;border-radius:4px;border:1px solid var(--rule)}
+figure.half{max-width:680px}
+figcaption{font-size:14px;color:var(--ink2);max-width:760px;margin:10px auto 0;line-height:1.5}
+figcaption b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0}th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq{overflow-x:auto;margin:14px 0}
+.note{background:var(--zone);border-radius:6px;padding:14px 18px;margin:18px 0;font-size:16px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.terms div{border-top:2px solid var(--acc);padding-top:8px;font-size:15px}
+blockquote.prompt{margin:20px 0;padding:4px 0 4px 18px;border-left:3px solid var(--rule);font-style:italic}blockquote.prompt p{margin:0 0 6px}
+blockquote.prompt footer{font:13px Inter,sans-serif;font-style:normal;color:var(--ink2)}.terms b{font-family:Inter,sans-serif;font-size:14px;display:block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+
+<section id="intro"><div class="wrap">
+<h2>1. Introduction</h2>
+<p>Teachers convey a great deal of information to students who may not yet read subtle cues or complex language. Non-verbal communication (facial expression, eye contact, posture) is positively correlated with student learning [1], and educational interventions tend to have the most impact early in a student's life [2]. A school district therefore asks two questions: <em>how does training teachers in non-verbal communication influence a student's long-term development</em>, and <em>which grade levels should the training target</em>?</p>
+<blockquote class="prompt"><p>“The model should indicate the level of impacts to a student over their whole education. The model will be used to approximate the impacts for teacher training at any combination of grade levels. An overview of the model’s results should be provided including some estimate of the benefits for different scenarios compared to the costs associated with those scenarios.”</p><footer>SCUDEM XI 2026, Problem C: Teacher Training in Nonverbal Communication</footer></blockquote>
+<p>We answer with a compact ODE model. Trained teachers raise a student's classroom <strong>engagement</strong> \(E(t)\); engagement speeds the growth of the student's <strong>learning potential</strong> \(P(t)\). Comparing that student with an identical untrained baseline \(B(t)\) gives a single benefit number \(J\) for any plan, and a simple cost model turns it into a budget recommendation over all \(2^{13}=8{,}192\) ways to train grades K–12.</p>
+<p>The original competition work set up the model and ran the simulations. For QEA3 we add the analysis the course is about: closed-form solutions of the linear engagement equation, a phase-line study and exact solution of the nonlinear potential equation, nondimensionalisation, a convergence check of the solver, a linearised explanation of <em>why</em> early grades win, and a parameter sweep. All of it feeds a day assignment for future students (<a href="#assignment">Section 9</a>).</p>
+</div></section>
+
+<section id="value"><div class="wrap">
+<h2>2. Value and longevity</h2>
+<p><strong>For the course.</strong> QEA3 students meet first-order linear ODEs, phase lines and Euler's method early, almost always through physics (cooling, RC circuits, falling objects). This project packages those same tools around a question from <em>policy</em>, where the answer is a recommendation rather than a trajectory. The assignment fits right after the first-order unit as a day assignment or an extended homework, and nothing in it needs material from later in the course. It shows students that the techniques travel, and it rewards judgement: the numerically best four-grade plan beats the obvious one by 0.15%, and deciding whether that matters is part of the exercise.</p>
+<p><strong>For us.</strong> It turned a weekend competition model into something we understand properly: which parts are exact, which are numerical approximations, and which conclusions survive when the uncertain parameters move. That habit (checking a model's limits before trusting its output) carries to any modelling-heavy course or research project.</p>
+</div></section>
+
+<section id="derivation"><div class="wrap">
+<h2>3. Derivation of the governing equations</h2>
+<p>We drew on four findings. Engagement in class is correlated with how much a student learns [3]. Learning cascades: early gains make later learning faster (the <em>Matthew effect</em> [4]). Students' engagement with school tends to fall as they get older [5]. And students learn more under teachers trained in non-verbal communication [1]. Our modelling assumptions were:</p>
+<ul>
+ <li>A teacher is either trained or not; \(u(t)\in[0,1]\) is the fraction of a student's teachers who are trained. In the simulations \(u=1\) in a trained grade and \(0\) otherwise.</li>
+ <li>Training costs the same fixed amount per teacher, and every class has 22 students.</li>
+ <li>Engagement is easier to lose the higher it is (fading proportional to \(E\)).</li>
+ <li>Every grade is equally responsive to trained teachers (\(s_g\) is constant).</li>
+</ul>
+<h3>Engagement</h3>
+<p>Engagement \(E\in[0,\varepsilon]\) rises only when trained teachers are present, at a rate proportional to how many are trained (\(u\)), how responsive the student is (\(s_g\)) and how much room is left below the maximum \(\varepsilon\). It fades at a rate proportional to its current level:</p>
+<div class="eq">\[\frac{dE}{dt} = \underbrace{r\,u(t)\,s_g\,(\varepsilon-E)}_{\text{build-up with a ceiling}} \;-\; \underbrace{\lambda E}_{\text{fading}},\qquad E(5)=0. \tag{1}\]</div>
+<h3>Potential</h3>
+<p>Potential \(P\in[0,1]\) measures how quickly a student absorbs new material. It grows at a natural rate \(n\), is boosted in proportion to engagement, builds on itself with exponent \(\theta>1\), and saturates at 1:</p>
+<div class="eq">\[\frac{dP}{dt} = n\,(1+E)\,P^{\theta}\,(1-P),\qquad P(5)=P_0. \tag{2}\]</div>
+<p>The baseline student is identical but never engaged (\(E\equiv0\)):</p>
+<div class="eq">\[\frac{dB}{dt} = n\,B^{\theta}\,(1-B),\qquad B(5)=P_0. \tag{3}\]</div>
+<p>Because the two students differ only in engagement, any gap between \(P\) and \(B\) is caused by training.</p>
+<h3>Benefit and cost</h3>
+<p>Two students may both end near full potential, but the one who gets there first spends more years learning quickly. We therefore measure benefit as the accumulated lead, in <em>potential-years</em>:</p>
+<div class="eq">\[J=\int_{5}^{25}\big[P(t)-B(t)\big]\,dt. \tag{4}\]</div>
+<p>One trained teacher costs \(C=\$2{,}000\) and is shared by a class of \(N_c=22\), so training \(k\) grades at coverage \(u\) costs \(k\,u\,C/N_c=\$90.91\,ku\) per student, and $1,182 for all of K–12.</p>
+</div>
+<div class="wrap scroll">
+<table class="stack">
+<thead><tr><th>Symbol</th><th>Meaning</th><th class="n">Value</th><th>Units</th></tr></thead>
+<tbody>
+<tr><td data-l="Symbol">\(r\)</td><td data-l="Meaning">Engagement build-up rate with trained teachers</td><td class="n" data-l="Value">0.25</td><td data-l="Units">1/yr</td></tr>
+<tr><td data-l="Symbol">\(\lambda\)</td><td data-l="Meaning">Engagement fading rate (0 in the no-decay scenario)</td><td class="n" data-l="Value">0.20</td><td data-l="Units">1/yr</td></tr>
+<tr><td data-l="Symbol">\(\varepsilon\)</td><td data-l="Meaning">Maximum engagement</td><td class="n" data-l="Value">1</td><td data-l="Units">–</td></tr>
+<tr><td data-l="Symbol">\(s_g\)</td><td data-l="Meaning">Responsiveness of grade \(g\) (same for all)</td><td class="n" data-l="Value">0.6</td><td data-l="Units">–</td></tr>
+<tr><td data-l="Symbol">\(n\)</td><td data-l="Meaning">Natural growth rate of potential</td><td class="n" data-l="Value">0.25</td><td data-l="Units">1/yr</td></tr>
+<tr><td data-l="Symbol">\(\theta\)</td><td data-l="Meaning">How strongly knowledge builds on knowledge</td><td class="n" data-l="Value">1.5</td><td data-l="Units">–</td></tr>
+<tr><td data-l="Symbol">\(P_0=B_0\)</td><td data-l="Meaning">Potential at age 5, both students</td><td class="n" data-l="Value">0.1</td><td data-l="Units">–</td></tr>
+<tr><td data-l="Symbol">\(C,\ N_c\)</td><td data-l="Meaning">Cost per trained teacher; class size</td><td class="n" data-l="Value">$2,000; 22</td><td data-l="Units">$; students</td></tr>
+<tr><td data-l="Symbol">\(t\)</td><td data-l="Meaning">Age; grade \(g\) (K = 0) occupies \([5+g,\,6+g)\)</td><td class="n" data-l="Value">5 – 25</td><td data-l="Units">yr</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="intuition"><div class="wrap">
+<h2>4. Explanation of the model</h2>
+<p>Each factor has one job, and each can be switched off to see what it does.</p>
+<div class="terms">
+ <div><b>\(r\,u\,s_g\) — build-up</b>Faster with more trained teachers and more responsive students. With \(u=0\) engagement can only fade, so a student who starts at zero stays at zero: that is the baseline.</div>
+ <div><b>\((\varepsilon-E)\) — ceiling</b>Slows build-up near the maximum. It is why stacking more trained years onto an already engaged student gives diminishing returns.</div>
+ <div><b>\(-\lambda E\) — fading</b>Constantly pulls engagement back down. It sets how long an investment is "remembered" (about \(1/\lambda=5\) years).</div>
+ <div><b>\((1-P)\) — room to grow</b>Logistic saturation: growth stops at full potential.</div>
+ <div><b>\(P^{\theta}\) — builds on itself</b>With \(\theta=1.5\) the more a student knows, the faster they learn. Small early leads compound.</div>
+ <div><b>\((1+E)\) — engagement boost</b>The coupling. \(E=0.43\) makes potential grow 43% faster. \(E\) drives \(P\), but \(P\) never feeds back into \(E\).</div>
+</div>
+<h3>Nondimensionalisation</h3>
+<p>Measuring time in units of the natural learning time, \(T=n(t-5)\), and taking \(\varepsilon=1\):</p>
+<div class="eq">\[\frac{dE}{dT}=\kappa\,u\,(1-E)-\Lambda E,\qquad \frac{dP}{dT}=(1+E)\,P^{\theta}(1-P),\qquad \kappa=\frac{r s_g}{n}=0.6,\ \ \Lambda=\frac{\lambda}{n}=0.8.\]</div>
+<p>The whole model depends on just three numbers, \(\kappa\), \(\Lambda\) and \(\theta\). During training, engagement relaxes at dimensionless rate \(\kappa+\Lambda=1.4\), several times faster than potential's peak growth rate (about 0.19). Engagement responds within a grade or two; potential integrates that response over a decade. This separation of time scales is why <em>when</em> engagement happens matters so much.</p>
+</div></section>
+
+<section id="solution"><div class="wrap">
+<h2>5. Model solution</h2>
+<h3>5.1 Engagement: exact, piecewise</h3>
+<p>For piecewise-constant \(u\), equation (1) is linear with constant coefficients on each school year, so it has a closed form. Starting a trained block at \(t_\text{on}\) from \(E=0\), and ending it at \(t_\text{off}\):</p>
+<div class="eq">\[E(t)=E^{\ast}\big(1-e^{-(t-t_\text{on})/\tau_\text{on}}\big),\quad E^\ast=\frac{r s_g\varepsilon}{r s_g+\lambda}=0.429,\quad \tau_\text{on}=\frac{1}{r s_g+\lambda}=2.86\text{ yr};\qquad E(t)=E(t_\text{off})\,e^{-\lambda (t-t_\text{off})},\ \ \tau_\text{off}=5\text{ yr}.\]</div>
+<p>A three-year block therefore peaks at \(0.429(1-e^{-3/2.86})=0.279\), and full K–12 training reaches 98.9% of \(E^\ast\) by graduation. No plan can ever push engagement above \(E^\ast\) (at \(E=E^\ast\) the right side of (1) is \(\le 0\) for any \(u\le1\)): that is the most engagement the district can buy.</p>
+<h3>5.2 Potential: phase line and an exact baseline</h3>
+<p>Equation (2) is nonlinear. Treating \(E\) as constant, \(f(P)=n(1+E)P^{\theta}(1-P)\) has two fixed points. \(P=1\) is stable with \(f'(1)=-n(1+E)\), so the final approach has time constant 4 yr (baseline) or 2.8 yr (at \(E^\ast\)). \(P=0\) is <em>non-hyperbolic</em> (\(f'(0)=0\) for \(\theta>1\)): it is unstable, but students leave it only algebraically, which is the slow start visible in every curve. Learning is fastest at \(P=\theta/(\theta+1)=0.6\) whatever \(E\) is; engagement rescales the curve without moving its peak.</p>
+<p>For \(\theta=3/2\) the baseline equation (3) separates. Substituting \(w=\sqrt{B}\) and using partial fractions,</p>
+<div class="eq">\[n\,(t-5)=F(B)-F(P_0),\qquad F(B)=-\frac{2}{\sqrt{B}}+\ln\frac{1+\sqrt{B}}{1-\sqrt{B}}.\]</div>
+<p>The untrained student reaches \(B=0.5\) at age 23.4. A student with permanent engagement \(E^\ast\) is the same curve with time compressed by \(1+E^\ast\), reaching 0.5 at 17.9: about five and a half years sooner.</p>
+<h3>5.3 Numerical solution and verification</h3>
+<p>With \(u(t)\) switching every year, the full coupled system is solved with forward Euler at \(\Delta t=0.01\) yr from age 5 to 25 (the step lands exactly on every switch), and \(J\) is computed with the trapezoid rule. The code is vectorised over plans, so all 8,192 combinations run in about a second. We checked it three ways: the closed-form \(E(t)\) lies on the numerical curve (Figure 2); the exact implicit baseline matches Euler to within \(4\times10^{-4}\) (Figure 1); and against an RK45 reference (relative tolerance \(10^{-11}\)) the error in \(J\) falls in proportion to \(\Delta t\) (fitted slope 1.00, the first order expected of Euler). At the step we use the error is \(8\times10^{-4}\) potential-years, about 0.1% and far below the differences between plans.</p>
+</div>
+<figure><img src="figures/fig3_verification.png" alt="Left: baseline potential from Euler matches the exact implicit solution; a small-P approximation blows up. Right: log-log plot of Euler error against time step with slope one."><figcaption><b>Figure 1. Verifying the solver.</b> Left: the exact implicit baseline solution (circles) on the Euler curve. Dropping the \((1-B)\) factor (dotted) is accurate while \(B\lesssim 0.2\) but blows up at age 30, which shows that \(P^\theta\) controls the early phase and \((1-P)\) the late one. Right: Euler's error in \(J\) for the K–2 plan shrinks linearly with \(\Delta t\).</figcaption></figure>
+</section>
+
+<section id="results"><div class="wrap">
+<h2>6. Results</h2>
+<p>Figure 2 follows one student under four plans. Each three-year block lifts engagement to 0.28 before it fades over the next decade; training every grade holds it near 0.42 until graduation. All plans lift potential above the baseline. The three-year blocks finish at almost the same place by age 25 (0.66, 0.65, 0.64 against 0.57), yet K–2 is worth 2.3 times as much as grades 10–12 (\(J=0.78\) vs 0.34), because its student is ahead for many more years.</p>
+</div>
+<figure><img src="figures/fig1_trajectories.png" alt="Engagement and potential against age for K-2, grades 6-8, grades 10-12 and all K-12 training, with the untrained baseline."><figcaption><b>Figure 2. One student, four plans (λ = 0.2/yr).</b> Left: engagement, with the closed-form solution from §5.1 as circles. Right: potential, with the benefit \(J\) of each plan. Shading marks the school years.</figcaption></figure>
+<div class="wrap"><p>Figure 3 shows the same dynamics geometrically. On the phase line, engagement scales the flow without moving the fixed points. In the \((P,E)\) plane, each plan is a loop that rises toward the line \(E=E^\ast\) while training is on and decays back toward \(E=0\) afterwards. The earlier the loop, the further left it sits, where the Matthew effect has the longest time to amplify the lead.</p></div>
+<figure><img src="figures/fig2_phase.png" alt="Left: phase line dP/dt versus P for E equal 0 and E equal 0.43. Right: trajectories in the potential-engagement plane."><figcaption><b>Figure 3. Phase portraits.</b> Left: \(dP/dt\) against \(P\) at constant \(E\); open circle unstable, filled circle stable. Right: trajectories in the \((P,E)\) plane from age 5 (left) to 25 (dots).</figcaption></figure>
+<div class="wrap">
+<h3>Cost against benefit for every plan</h3>
+<p>Each grey dot in Figures 4 and 5 is one of the 8,192 plans. Cost depends only on how many grades are trained, so the dots form 14 vertical stripes; the red curve links the best plan in each stripe. Without fading, kindergarten returns 9.6 potential-years per $1,000 against 1.8 for grade 12, a ratio of 5.3. With fading, investments are "forgotten" after about five years and the grades even out, but kindergarten still wins 3.2 to 1.15 (2.8×). In both cases the best plan for every budget is built from the earliest grades. Full training gives \(J=3.73\) without fading and 2.16 with it, for $1,182 per student.</p>
+</div>
+<figure><img src="figures/fig4_cost_benefit_lam00.png" alt="Benefit versus cost for all 8192 plans with no engagement decay, and value for money of each single grade."><figcaption><b>Figure 4. No engagement fading (λ = 0).</b> Left: benefit against cost with the best plan for each budget. Right: value for money of training a single grade.</figcaption></figure>
+<figure><img src="figures/fig5_cost_benefit_lam02.png" alt="Benefit versus cost for all 8192 plans with engagement decay, and value for money of each single grade."><figcaption><b>Figure 5. Base case, engagement fades (λ = 0.2/yr).</b> The frontier is straighter and benefits are smaller, but the ordering by grade is unchanged.</figcaption></figure>
+<div class="wrap">
+<h3>Why early wins: a linearised explanation</h3>
+<p>Writing \(P=B+\delta\) and linearising (2) for small \(E\) gives a linear ODE for the lead, \(\dot\delta=a(t)\delta+n\,g(B)\,E\), with \(a=n[\theta B^{\theta-1}(1-B)-B^\theta]\) and \(g=B^\theta(1-B)\). Solving it with an integrating factor and swapping the order of integration turns the benefit into a weighted integral of engagement:</p>
+<div class="eq">\[J\approx\int_5^{25} w(s)\,E(s)\,ds,\qquad w(s)=\underbrace{n\,g\big(B(s)\big)}_{\text{immediate boost}}\ \underbrace{\int_s^{25}\exp\!\Big(\int_s^\tau a\Big)\,d\tau}_{\text{amplified horizon}}.\]</div>
+<p>The immediate boost actually grows with age, but the amplified horizon shrinks much faster, so \(w(s)\) is largest at age 5 and falls steadily (Figure 6). This one curve predicts every single-grade benefit within 2.2% of the full nonlinear simulation, and explains the policy result: kindergarten engagement lands where each unit is worth the most.</p>
+</div>
+<figure><img src="figures/fig6_sensitivity_kernel.png" alt="Left: the value of engagement at each age, decomposed into immediate boost and amplified horizon. Right: linearised versus full nonlinear benefit for each single grade."><figcaption><b>Figure 6. The value of engagement by age.</b> Left: \(w(s)\) and its two factors, each normalised to its maximum. Right: the linear prediction (orange) against the full simulation (blue).</figcaption></figure>
+<div class="wrap">
+<h3>How robust is the ranking?</h3>
+<p>Two parameters are the least certain: the fading rate \(\lambda\) and the Matthew exponent \(\theta\). Sweeping \(\lambda\in[0,0.5]\) and \(\theta\in[1,2]\), the ratio of kindergarten's benefit to grade 12's stays between 2.0 and 10.7. The size of the advantage depends strongly on the parameters, but its direction never changes.</p>
+</div>
+<figure class="half"><img src="figures/fig7_parameter_sweep.png" alt="Heat map of the ratio of kindergarten to grade 12 benefit over fading rate and Matthew exponent."><figcaption><b>Figure 7. Parameter sweep.</b> \(J_K/J_{12}\) over fading rate and Matthew exponent; the star is the base case (2.8×).</figcaption></figure>
+
+<style>
+#explore{scroll-margin-top:72px}
+.ex{font-family:Inter,system-ui,sans-serif;font-size:14px}
+.ex .controls{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;margin:18px 0 6px}
+.ex .lbl{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.ex .grades,.ex .presets{display:flex;flex-wrap:wrap;gap:4px}
+.ex button{font:500 14px Inter,sans-serif;min-width:38px;min-height:38px;padding:0 9px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.ex button:hover{border-color:var(--acc)}
+.ex .grades button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.ex .presets button{color:var(--ink2)}
+.ex button:focus-visible,.ex input:focus-visible,.ex svg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ex input[type=range]{width:190px;accent-color:var(--acc);vertical-align:middle}
+.ex output{font-variant-numeric:tabular-nums;font-weight:600;margin-left:6px}
+.ex .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.ex .tile{background:var(--zone);border-radius:6px;padding:12px 14px}
+.ex .tile .k{font-size:13px;color:var(--ink2)}.ex .tile .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;margin:2px 0}.ex .tile .s{font-size:13px;color:var(--ink2);line-height:1.4}
+.ex .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink2);margin:8px 0 10px}
+.ex .legend span{display:inline-flex;align-items:center;gap:6px}
+.ex .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.ex .plots{grid-template-columns:minmax(0,1fr)}}
+.ex .plot{position:relative}
+.ex .plot h4{font:600 14px Inter,sans-serif;margin:0}.ex .plot p{font-size:13px;color:var(--ink2);margin:2px 0 6px}
+.ex .plot svg{display:block;width:100%;height:264px;touch-action:pan-y}
+.ex svg text{font:12px Inter,sans-serif;fill:var(--ink2)}
+.ex .grid{stroke:var(--rule);stroke-width:1}.ex .axis{stroke:var(--ink2);stroke-width:1}
+.ex .band{fill:var(--zone)}
+.ex .l1{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round}
+.ex .l2{fill:none;stroke:var(--s2);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.ex .a1{fill:var(--s1);opacity:.14}
+.ex .ref{stroke:var(--base);stroke-width:1.5;stroke-dasharray:2 3}
+.ex .xh{stroke:var(--ink2);stroke-width:1}
+.ex .d1{fill:var(--s1);stroke:var(--bg);stroke-width:2}.ex .d2{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+.ex .tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 4px 16px rgb(0 0 0/.14);white-space:nowrap;display:none;z-index:3}
+.ex .tip b{font-variant-numeric:tabular-nums}.ex .tip .h{color:var(--ink2);margin-bottom:2px}
+.ex .key{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.ex .key.dash{border-top-style:dashed}.ex .key.area{height:10px;border:0;border-radius:2px;background:var(--s1);opacity:.3}
+.ex details{margin-top:14px}.ex summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:32px}
+.ex table{font-size:13px}
+</style>
+<div class="wrap" id="explore">
+<h3>Try it yourself: build a training plan</h3>
+<p>The figures above show a handful of plans. This explorer runs the same model (forward Euler, \(\Delta t=0.01\) yr) in your browser for any plan you choose. Toggle grades on and off and watch two things: the engagement each trained year creates, and the student's lead over the baseline, \(P-B\), whose shaded area <em>is</em> the benefit \(J\). The page also solves all 8,192 plans at the current fading rate, so it can tell you how your plan ranks against every other plan of the same cost.</p>
+</div>
+<div class="wide ex" aria-label="Interactive training-plan explorer">
+ <div class="controls">
+  <div><span class="lbl" id="gl">Trained grades (click to toggle)</span><div class="grades" id="xgrades" role="group" aria-labelledby="gl"></div></div>
+  <div><span class="lbl" id="pl">Presets</span><div class="presets" role="group" aria-labelledby="pl">
+   <button type="button" data-p="">None</button><button type="button" data-p="0,1,2,3">K–3</button><button type="button" data-p="9,10,11,12">9–12</button><button type="button" data-p="0,1,2,3,4,5,6,7,8,9,10,11,12">All K–12</button></div></div>
+  <div><label class="lbl" for="xlam">Engagement fading rate λ (1/yr)</label><input type="range" id="xlam" min="0" max="0.5" step="0.05" value="0.2"><output id="xlamv" for="xlam">0.20</output></div>
+ </div>
+ <div class="tiles" aria-live="polite">
+  <div class="tile"><div class="k">Cost per student</div><div class="v" id="tcost"></div><div class="s" id="tcost2"></div></div>
+  <div class="tile"><div class="k">Benefit J</div><div class="v" id="tj"></div><div class="s">potential-years, ages 5–25</div></div>
+  <div class="tile"><div class="k">Value for money</div><div class="v" id="tv"></div><div class="s">potential-years per $1,000</div></div>
+  <div class="tile"><div class="k">Rank among plans of the same cost</div><div class="v" id="tr"></div><div class="s" id="tr2"></div></div>
+ </div>
+ <div class="legend"><span><i class="key" style="color:var(--s1)"></i>Your plan</span><span><i class="key dash" style="color:var(--s2)"></i>Best plan at the same cost</span><span><i class="key area"></i>Area = benefit J</span><span><i class="key dash" style="color:var(--base);border-top-style:dotted"></i>Ceiling E* (Section 5.1)</span></div>
+ <div class="plots">
+  <div class="plot"><h4>Engagement E(t)</h4><p>Rises toward E* in trained years, fades at rate λ otherwise</p><svg id="cE" tabindex="0" role="img" aria-label="Engagement against age. Use the arrow keys to read values."></svg><div class="tip" id="tipE"></div></div>
+  <div class="plot"><h4>Lead over the baseline, P(t) − B(t)</h4><p>Keeps growing after training ends: the Matthew effect</p><svg id="cL" tabindex="0" role="img" aria-label="Lead in potential over the untrained student against age. Use the arrow keys to read values."></svg><div class="tip" id="tipL"></div></div>
+ </div>
+ <details><summary>Show these curves as a table</summary><div class="scroll"><table id="xtable"></table></div></details>
+</div>
+<div class="wrap"><p>Two things to try. First, train a single grade and move it from K to 12: the engagement bump is identical every time, but the lead it leaves behind shrinks the later it starts. Second, pick four grades and compare K–3 with K, 1, 2, 4: the gap year costs almost nothing, which is the 0.15% effect discussed in the recommendation below.</p></div>
+</section>
+
+<section id="recommendation"><div class="wrap">
+<h2>7. Recommendation to the district</h2>
+<p><strong>Train from kindergarten upward, and stop where the budget runs out.</strong> With $400 per student the district can train four grades. The enumeration's top plan is K, 1, 2, 4 (\(J=0.988\)), which beats the contiguous K–3 (\(J=0.986\)) by 0.15%: a gap year lets engagement fade slightly below the ceiling, so the next trained year builds more efficiently. That margin is far smaller than the model's real uncertainty, so we recommend <strong>K–3</strong>: effectively optimal and simpler to run. It delivers about twice the benefit of spending the same money on grades 9–12 (\(J=0.48\)).</p>
+</div></section>
+
+<section id="limits"><div class="wrap">
+<h2>8. Limitations and future work</h2>
+<ul>
+ <li><strong>Potential is abstract.</strong> \(J\) is measured in potential-years and is not yet mapped to test scores or other outcomes, so ratios between plans are more trustworthy than absolute values.</li>
+ <li><strong>Uncalibrated parameters.</strong> \(\lambda\), \(r\) and \(s_g\) are not fitted to data, and \(s_g\) is assumed equal in every grade. Research suggests engagement falls with age [5]; a grade-dependent \(s_g\) would favour early grades even more, while a more responsive high-school population could narrow the gap.</li>
+ <li><strong>Deterministic and homogeneous.</strong> Every student is identical; the model ignores peer interaction (bullying, supportive classmates), teacher quality, family context and class-size variation.</li>
+ <li><strong>Binary training.</strong> Teachers are trained or not; levels of training and refresher courses are not modelled.</li>
+</ul>
+<p>Natural next steps are a calibration of \(J\) against test-score data, a grade-dependent responsiveness \(s_g\), and a stochastic version with a distribution of students, which would also put error bars on the recommendation.</p>
+<h2 style="margin-top:1.4em">Conclusion</h2>
+<p>A two-equation cascade (a linear ODE driving a nonlinear one) is enough to answer the district's question. The engagement equation is solvable exactly and shows that no plan can exceed \(E^\ast=0.43\). The potential equation's phase line and exact baseline expose the Matthew effect as a slow, self-accelerating start. The simulation, verified against both closed forms and a higher-order solver, ranks all 8,192 plans. The answer is consistent across every check and every parameter we varied: training is worth most where a student has the most years left to compound it, so start with kindergarten.</p>
+<h3>References</h3>
+<ol class="sans" style="font-size:14px">
+ <li>Bambaeeroo, F., &amp; Shokrpour, N. (2017). The impact of the teachers' non-verbal communication on success in teaching. <em>J. Adv. Med. Educ. Prof.</em>, 5(2), 51–59.</li>
+ <li>Karoly, L. A., et al. (2005). <a href="https://www.rand.org/pubs/research_briefs/RB9145.html">Proven Benefits of Early Childhood Interventions</a>. RAND.</li>
+ <li>Young, S. (2024). <a href="https://www.scotthyoung.com/blog/2024/02/06/learning-rate-paper/">Does Everyone Learn at the Same Rate? An Intriguing Experiment</a>.</li>
+ <li><a href="https://en.wikipedia.org/wiki/Matthew_effect#Education">Matthew effect (education)</a>. Wikipedia.</li>
+ <li>Mahnken, K. (2025). <a href="https://www.the74million.org/article/report-kids-check-out-of-school-as-they-get-older-and-parents-are-in-the-dark/">Report: Kids Check Out of School as They Get Older, and Parents Are in the Dark</a>. The 74.</li>
+</ol>
+</div></section>
+
+<style>
+#assignment ol{padding-left:1.6em}#assignment ol>li{margin:.4em 0}
+#assignment ol:not(.lo){list-style:none;counter-reset:q}#assignment ol:not(.lo)>li{counter-increment:q;position:relative}
+#assignment ol:not(.lo)>li::before{content:"(" counter(q,lower-alpha) ")";position:absolute;left:-1.7em;font-family:Inter,sans-serif;font-size:14px;color:var(--ink2);top:.15em}
+details.sol{margin:14px 0 26px;border-left:3px solid var(--acc);background:var(--zone);border-radius:0 6px 6px 0}
+details.sol summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px;color:var(--acc);min-height:44px}
+details.sol summary:focus-visible{outline:2px solid var(--acc)}
+.solbody{padding:0 18px 12px;font-size:16px}.solbody img{width:100%;height:auto;background:#fff;border-radius:4px;margin:10px 0}
+.solbody table{width:auto}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.btn{font:500 14px Inter,sans-serif;background:var(--zone);color:var(--acc);padding:10px 14px;border-radius:4px;text-decoration:none;border:1px solid var(--rule)}
+.btn:hover,.btn:focus-visible{border-color:var(--acc);outline:none}
+</style>
+<section id="assignment"><div class="wrap">
+<h2>9. Course assignment: “Who should we train?”</h2>
+<p>A day assignment for QEA3, to follow the first-order ODE unit. Students analyse the model above from scratch: exact solutions where they exist, phase-line reasoning where they do not, a numerical solver they verify, and a recommendation they must defend. It takes about three to four hours. Problems 1–4 are pencil and paper, 5–6 use the provided starter code, and 7 is an optional challenge. The handout, the solutions and their LaTeX and Python sources can be downloaded here and in the <a href="#files">source files</a>.</p>
+<div class="dl"><a class="btn" href="downloads/assignment.pdf">Student handout (PDF)</a><a class="btn" href="downloads/assignment_solutions.pdf">Solutions (PDF)</a><a class="btn" href="downloads/starter_code.py" download>starter_code.py</a></div>
+<h3>Learning objectives</h3>
+<p>By the end of this assignment you should be able to:</p>
+<ol class="lo">
+ <li>Solve a first-order <strong>linear</strong> ODE with piecewise-constant forcing (integrating factor, exponential approach to equilibrium) and read off its equilibrium and time constants.</li>
+ <li>Analyse a first-order <strong>nonlinear autonomous</strong> ODE with a <strong>phase line</strong>: find fixed points, classify their stability by linearisation (including a non-hyperbolic point), and solve it exactly by <strong>separation of variables</strong>.</li>
+ <li>Implement <strong>forward Euler</strong> for a one-way coupled system, verify its order of convergence, and use an integral objective to make and defend a cost–benefit decision.</li>
+</ol>
+<p class="note">The model, parameter table and benefit integral are equations (1)–(4) and the table in <a href="#derivation">Section 3</a>. Solutions are folded under each problem; try the problem first.</p>
+{{ASSIGNMENT}}
+</div></section>
+
+<section id="files"><div class="wrap">
+<h2>10. Source files</h2>
+<p>Everything needed to reuse the assignment and rebuild this page and its figures is linked below, and is in the project archive submitted with it. Each file name downloads that file.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td data-l="File"><a href="downloads/model.py" download><code>src/model.py</code></a></td><td data-l="What it is">The model: parameters, vectorised Euler solver, benefit, cost, plan enumeration, closed-form pieces.</td></tr>
+<tr><td data-l="File"><a href="downloads/make_figures.py" download><code>src/make_figures.py</code></a></td><td data-l="What it is">Regenerates Figures 1–7 and <code>results.json</code> (every number quoted here), including the RK45 convergence check, the linearised kernel and the sweep.</td></tr>
+<tr><td data-l="File"><a href="downloads/results.json" download><code>figures/results.json</code></a></td><td data-l="What it is">Every number quoted on this page, as written by <code>make_figures.py</code>.</td></tr>
+<tr><td data-l="File"><a href="downloads/assignment.tex" download><code>assignment/assignment.tex</code></a></td><td data-l="What it is">Single LaTeX source for the handout and the solutions. <a href="downloads/build.sh" download><code>build.sh</code></a> builds both PDFs (the solutions are switched on with <code>\withsolutions</code>).</td></tr>
+<tr><td data-l="File"><a href="downloads/assignment.pdf"><code>assignment.pdf</code></a>, <a href="downloads/assignment_solutions.pdf"><code>assignment_solutions.pdf</code></a></td><td data-l="What it is">The built student handout and solutions.</td></tr>
+<tr><td data-l="File"><a href="downloads/starter_code.py" download><code>assignment/starter_code.py</code></a></td><td data-l="What it is">Starter code with TODOs for Problems 5–6.</td></tr>
+<tr><td data-l="File"><a href="downloads/solution_code.py" download><code>assignment/solution_code.py</code></a></td><td data-l="What it is">Completed solution code for the course staff.</td></tr>
+<tr><td data-l="File"><a href="downloads/build_site.py" download><code>site/build_site.py</code></a>, <a href="downloads/template.html" download><code>site/template.html</code></a></td><td data-l="What it is">Rebuild this page: the template holds the report and the explorer, and the script inserts the assignment from the LaTeX (via pandoc) and copies figures and downloads.</td></tr>
+</tbody></table></div>
+<pre class="sans" style="background:var(--zone);padding:14px;border-radius:6px;font-size:14px"><code>pip install numpy scipy matplotlib
+cd src &amp;&amp; python make_figures.py          # figures + results.json (~10 s)
+cd ../assignment &amp;&amp; ./build.sh            # assignment.pdf, assignment_solutions.pdf
+cd ../site &amp;&amp; python build_site.py         # rebuild index.html</code></pre>
+<p class="sans" style="font-size:14px;color:var(--ink2)">The model was rebuilt in Python from the equations and parameters in our SCUDEM presentation and reproduces its published figures (for example kindergarten's 9.6 and 3.2 potential-years per $1,000).</p>
+</div></section>
+
+<footer class="sans" style="padding:28px 0 40px;font-size:13px;color:var(--ink2)"><div class="wrap">QEA3 final project, Olin College of Engineering, December 2026 · Yixin Zhou, Yoh Morita, Yong Lu · adapted from SCUDEM XI 2026 Problem C (Team 26106, coach Jack Barotta).</div></footer>
+<script>
+window.MathJax={tex:{tags:'none'},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<script>
+{
+const V0={{VFM0}}, V2={{VFM2}};
+const L=["K","1","2","3","4","5","6","7","8","9","10","11","12"];
+const mx=Math.max(...V0);
+document.getElementById('vfm').innerHTML=L.map((g,i)=>`<div class="row"><span class="g">${g}</span><span class="bars"><span class="bar b0" style="width:${(V0[i]/mx*100).toFixed(1)}%" title="${g}: ${V0[i].toFixed(2)} (no fading)"></span><span class="bar b1" style="width:${(V2[i]/mx*100).toFixed(1)}%" title="${g}: ${V2[i].toFixed(2)} (fading)"></span></span><span class="v">${V0[i].toFixed(1)} · ${V2[i].toFixed(1)}</span></div>`).join('');
+}
+</script>
+<script>
+/* Interactive explorer: the same model as src/model.py (forward Euler, dt = 0.01 yr, trapezoid J). */
+(() => {
+const K = 0.25 * 0.6, N = 0.25, P0 = 0.1, DT = 0.01, STEPS = 2000, SPY = 100, NG = 13, SAMPLE = 10;
+const GL = ["K","1","2","3","4","5","6","7","8","9","10","11","12"];
+const COST1 = 2000 / 22;
+const NS = STEPS / SAMPLE + 1;                       // 201 samples, every 0.1 yr
+const AGES = Array.from({length: NS}, (_, i) => 5 + i * SAMPLE * DT);
+const Bv = new Float64Array(STEPS + 1); Bv[0] = P0;  // baseline (theta = 1.5)
+for (let i = 0; i < STEPS; i++) Bv[i+1] = Bv[i] + DT * N * Bv[i] * Math.sqrt(Bv[i]) * (1 - Bv[i]);
+const pop = m => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+const POP = Uint8Array.from({length: 8192}, (_, m) => pop(m));
+const gap = r => r >= 1.5 ? `${r.toFixed(1)}× yours` : `${(100 * (r - 1)).toFixed(r < 1.01 ? 2 : 1)}% more`;
+const label = m => m ? GL.filter((_, g) => (m >> g) & 1).join(",") : "none";
+
+function run(mask, lam, rec) {
+  let E = 0, P = P0, S = 0;
+  const Es = rec ? new Float64Array(NS) : null, Ds = rec ? new Float64Array(NS) : null;
+  for (let i = 0; i < STEPS; i++) {
+    if (rec && i % SAMPLE === 0) { Es[i/SAMPLE] = E; Ds[i/SAMPLE] = P - Bv[i]; }
+    const g = (i / SPY) | 0, u = g < NG ? (mask >> g) & 1 : 0;
+    const dE = K * u * (1 - E) - lam * E, dP = N * (1 + E) * P * Math.sqrt(P) * (1 - P);
+    E += DT * dE; P += DT * dP; S += P - Bv[i+1];
+  }
+  if (rec) { Es[NS-1] = E; Ds[NS-1] = P - Bv[STEPS]; }
+  return {J: DT * (S - (P - Bv[STEPS]) / 2), E: Es, D: Ds};
+}
+
+const cache = new Map();                              // lambda -> {J, best[count], yE, yL}
+function enumerate(lam) {
+  if (cache.has(lam)) return cache.get(lam);
+  const J = new Float64Array(8192);
+  for (let m = 0; m < 8192; m++) J[m] = run(m, lam, false).J;
+  const best = new Array(NG + 1).fill(0);
+  for (let m = 0; m < 8192; m++) if (J[m] > J[best[POP[m]]]) best[POP[m]] = m;
+  const full = run(8191, lam, true);
+  const r = {J, best, yE: Math.min(1, Math.ceil((K / (K + lam)) * 10 + 0.5) / 10), yL: Math.max(...full.D) * 1.08};
+  cache.set(lam, r); return r;
+}
+
+const ticks = (max) => {                              // ~4 round ticks from 0
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => s >= raw);
+  const out = []; for (let v = 0; v <= max + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+};
+const SVGNS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+let mask = 0b1111, lam = 0.2, hover = null, state = null;
+const charts = [
+  {svg: document.getElementById("cE"), tip: document.getElementById("tipE"), key: "E", name: "Engagement", fmt: v => v.toFixed(3)},
+  {svg: document.getElementById("cL"), tip: document.getElementById("tipL"), key: "D", name: "Lead", fmt: v => v.toFixed(4)},
+];
+const M = {l: 46, r: 14, t: 10, b: 44};
+
+function draw(c) {
+  const svg = c.svg, W = svg.clientWidth || 400, H = svg.clientHeight || 264;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const yMax = c.key === "E" ? state.en.yE : state.en.yL;
+  const x = a => M.l + (a - 5) / 20 * (W - M.l - M.r), y = v => H - M.b - v / yMax * (H - M.t - M.b);
+  c.x = x; c.y = y; c.W = W;
+  el("rect", {class: "band", x: x(5), y: M.t, width: x(18) - x(5), height: H - M.t - M.b}, svg);
+  el("text", {x: x(5) + 6, y: M.t + 14}, svg).textContent = "school years K–12";
+  for (const v of ticks(yMax)) {
+    el("line", {class: "grid", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v)}, svg);
+    el("text", {x: M.l - 8, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = String(+v.toFixed(3));
+  }
+  for (const a of [5, 10, 15, 20, 25]) el("text", {x: x(a), y: H - M.b + 18, "text-anchor": "middle"}, svg).textContent = a;
+  el("text", {x: (M.l + W - M.r) / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = "Age (years)";
+  el("line", {class: "axis", x1: M.l, x2: W - M.r, y1: y(0), y2: y(0)}, svg);
+  const path = arr => arr.reduce((s, v, i) => s + (i ? "L" : "M") + x(AGES[i]).toFixed(1) + "," + y(v).toFixed(1), "");
+  const mine = state.mine[c.key], best = state.bestRun[c.key];
+  if (c.key === "D") el("path", {class: "a1", d: path(mine) + `L${x(25)},${y(0)}L${x(5)},${y(0)}Z`}, svg);
+  if (c.key === "E") {
+    const es = K / (K + lam);
+    if (es <= yMax) { el("line", {class: "ref", x1: M.l, x2: W - M.r, y1: y(es), y2: y(es)}, svg);
+      el("text", {x: W - M.r, y: y(es) - 5 < M.t + 10 ? y(es) + 15 : y(es) - 5, "text-anchor": "end"}, svg).textContent = `E* = ${es.toFixed(2)}`; }
+  }
+  if (!state.isBest) el("path", {class: "l2", d: path(best)}, svg);
+  el("path", {class: "l1", d: path(mine)}, svg);
+  c.hov = el("g", {}, svg);
+  el("rect", {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent"}, svg);
+  drawHover();
+}
+
+function drawHover() {
+  for (const c of charts) {
+    if (!c.hov) continue;
+    c.hov.replaceChildren();
+    if (hover === null) { c.tip.style.display = "none"; continue; }
+    const xi = c.x(AGES[hover]), H = c.svg.clientHeight || 264;
+    el("line", {class: "xh", x1: xi, x2: xi, y1: M.t, y2: H - M.b}, c.hov);
+    const rows = [["Your plan", state.mine[c.key][hover], "", "var(--s1)"]];
+    if (!state.isBest) rows.push([`Best: ${label(state.bestMask)}`, state.bestRun[c.key][hover], "dash", "var(--s2)"]);
+    if (!state.isBest) el("circle", {class: "d2", cx: xi, cy: c.y(state.bestRun[c.key][hover]), r: 4.5}, c.hov);
+    el("circle", {class: "d1", cx: xi, cy: c.y(state.mine[c.key][hover]), r: 4.5}, c.hov);
+    const t = c.tip; t.replaceChildren();
+    const h = document.createElement("div"); h.className = "h"; h.textContent = `Age ${AGES[hover].toFixed(1)} · ${c.name}`; t.appendChild(h);
+    for (const [n, v, cls, col] of rows) {
+      const d = document.createElement("div"), k = document.createElement("i"), b = document.createElement("b");
+      k.className = "key " + cls; k.style.color = col; b.textContent = c.fmt(v);
+      d.append(k, b, " " + n); t.appendChild(d);
+    }
+    t.style.display = "block";
+    t.style.left = (xi + 12 + t.offsetWidth > c.W ? Math.max(0, xi - t.offsetWidth - 12) : xi + 12) + "px";
+    t.style.top = (c.svg.getBoundingClientRect().top - c.svg.parentNode.getBoundingClientRect().top + M.t + 4) + "px";
+  }
+}
+
+function update() {
+  const en = enumerate(lam), n = POP[mask];
+  const bestMask = en.best[n];
+  const mine = run(mask, lam, true);
+  const isBest = en.J[mask] >= en.J[bestMask] - 1e-12;
+  state = {en, mine, bestMask, isBest, bestRun: run(bestMask, lam, true)};
+  const cost = n * COST1, J = en.J[mask];
+  document.getElementById("tcost").textContent = "$" + cost.toFixed(2);
+  document.getElementById("tcost2").textContent = `${n} trained grade${n === 1 ? "" : "s"} × $2,000 / 22 students`;
+  document.getElementById("tj").textContent = J.toFixed(3);
+  document.getElementById("tv").textContent = n ? (1000 * J / cost).toFixed(2) : "–";
+  let rank = 1, total = 0;
+  for (let m = 0; m < 8192; m++) if (POP[m] === n) { total++; if (en.J[m] > J + 1e-12) rank++; }
+  document.getElementById("tr").textContent = n ? `${rank} of ${total}` : "–";
+  document.getElementById("tr2").textContent = !n ? "Train at least one grade" :
+    isBest ? `This is the best ${n}-grade plan.` : `Best ${n}-grade plan: ${label(bestMask)} (J = ${en.J[bestMask].toFixed(3)}, ${gap(en.J[bestMask] / J)})`;
+  for (const b of document.querySelectorAll("#xgrades button")) b.setAttribute("aria-pressed", (mask >> +b.dataset.g) & 1 ? "true" : "false");
+  charts.forEach(draw);
+  const tb = document.getElementById("xtable"), hd = ["Age", "E (your plan)", "P − B (your plan)"].concat(isBest ? [] : [`E (best: ${label(bestMask)})`, "P − B (best)"]);
+  tb.replaceChildren();
+  const tr = tb.createTHead().insertRow();
+  hd.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (i) th.className = "n"; tr.appendChild(th); });
+  const body = tb.createTBody();
+  for (let a = 0; a <= 20; a++) {
+    const i = a * 10, row = body.insertRow();
+    const vals = [5 + a, mine.E[i].toFixed(3), mine.D[i].toFixed(4)].concat(isBest ? [] : [state.bestRun.E[i].toFixed(3), state.bestRun.D[i].toFixed(4)]);
+    vals.forEach((v, j) => { const td = row.insertCell(); td.textContent = v; if (j) td.className = "n"; });
+  }
+}
+
+const gWrap = document.getElementById("xgrades");
+GL.forEach((g, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = g; b.dataset.g = i;
+  b.setAttribute("aria-label", i ? `Grade ${g}` : "Kindergarten"); b.onclick = () => { mask ^= 1 << i; update(); }; gWrap.appendChild(b); });
+document.querySelectorAll(".ex .presets button").forEach(b => b.onclick = () => {
+  mask = b.dataset.p ? b.dataset.p.split(",").reduce((m, g) => m | (1 << +g), 0) : 0; update(); });
+const lamIn = document.getElementById("xlam"), lamOut = document.getElementById("xlamv");
+lamIn.oninput = () => { lamOut.textContent = (+lamIn.value).toFixed(2); };
+lamIn.onchange = () => { lam = +(+lamIn.value).toFixed(2); update(); };
+for (const c of charts) {
+  const at = ev => { const r = c.svg.getBoundingClientRect(), a = 5 + (ev.clientX - r.left - M.l) / (r.width - M.l - M.r) * 20;
+    hover = Math.max(0, Math.min(NS - 1, Math.round((a - 5) * 10))); drawHover(); };
+  c.svg.addEventListener("pointermove", at);
+  c.svg.addEventListener("pointerdown", at);
+  c.svg.addEventListener("pointerleave", () => { hover = null; drawHover(); });
+  c.svg.addEventListener("focus", () => { if (hover === null) { hover = 50; drawHover(); } });
+  c.svg.addEventListener("blur", () => { hover = null; drawHover(); });
+  c.svg.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); hover = Math.max(0, Math.min(NS - 1, (hover ?? 50) + (e.key === "ArrowRight" ? 5 : -5))); drawHover(); });
+}
+let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => state && charts.forEach(draw), 60); }).observe(document.querySelector(".ex .plots"));
+update();
+})();
+</script>
+</body>
+</html>
