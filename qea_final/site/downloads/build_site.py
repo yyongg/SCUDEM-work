@@ -18,11 +18,9 @@ h = subprocess.run(["pandoc", "-f", "latex", "-t", "html", "--mathjax"], input=s
 h = h.replace("<p>SOLSTART</p>", '<details class="sol"><summary>Show solution</summary><div class="solbody">')
 h = h.replace("<p>SOLEND</p>", "</div></details>")
 ALT = {"fig1_trajectories.png": "Engagement and potential against age for four training plans",
-       "fig2_phase.png": "Phase line of potential growth and trajectories in the potential-engagement plane",
+       "fig2_phase.png": "Phase line of potential growth for no engagement and maximum engagement",
        "fig3_verification.png": "Euler solution against the exact baseline, and the Euler error converging at first order",
-       "fig4_cost_benefit_lam00.png": "Benefit against cost for all 8,192 plans and value for money by grade, no fading",
-       "fig5_cost_benefit_lam02.png": "Benefit against cost for all 8,192 plans and value for money by grade, with fading",
-       "fig6_sensitivity_kernel.png": "Value of engagement by age and the linearised prediction of each single-grade benefit"}
+       "fig5_cost_benefit_lam02.png": "Benefit against cost for all 8,192 plans and value for money by grade, with fading"}
 h = h.replace(' alt="image"', "")
 h = re.sub(r'<img\s+src="([^"]+)"', lambda m: '<img loading="lazy" alt="%s" src="figures/%s"' % (
     ALT.get(os.path.basename(m.group(1)), "Solution figure"), os.path.basename(m.group(1))), h)
