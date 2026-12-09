@@ -9,8 +9,8 @@ and compares that benefit with the cost. Result: train from kindergarten upward.
 
 ## The website
 `site/index.html` is the deliverable: introduction, value, derivation, explanation, analytic and
-numerical solution, plots, an in-browser plan explorer, recommendation, limitations, the full course
-assignment with fold-out solutions, and downloadable source files. Open it in a browser (equations
+numerical solution, plots, recommendation, limitations, the full course assignment with fold-out
+solutions, and downloadable source files. Open it in a browser (equations
 render with MathJax, which needs internet), or host the `site/` folder as-is.
 
 **GitHub Pages:** `.github/workflows/pages.yml` (at the repo root) publishes `qea_final/site` on every

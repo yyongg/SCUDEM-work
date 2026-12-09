@@ -25,7 +25,7 @@ plt.rcParams.update({
     "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
     "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 2,
     "legend.frameon": False, "figure.dpi": 150, "savefig.bbox": "tight", "axes.titlesize": 11,
-    "axes.titleweight": "bold", "axes.titlelocation": "left",
+    "axes.titleweight": "normal", "axes.titlelocation": "left",
 })
 R = {}  # numbers for the report
 

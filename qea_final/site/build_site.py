@@ -1,7 +1,6 @@
-"""Builds index.html from template.html, the assignment LaTeX (via pandoc) and figures/results.json,
-and copies the figures and downloadable source files next to it, so site/ can be hosted as-is
+"""Builds index.html from template.html and the assignment LaTeX (via pandoc), and copies the figures and downloadable source files next to it, so site/ can be hosted as-is
 (GitHub Pages, any static host, or opened locally)."""
-import json, re, subprocess, os, shutil
+import re, subprocess, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 read = lambda *p: open(os.path.join(*p), encoding="utf-8").read()
 
@@ -30,7 +29,6 @@ h = re.sub(r'<img\s+src="([^"]+)"', lambda m: '<img loading="lazy" alt="%s" src=
 h = re.sub(r'<h1[^>]*id="([^"]*)"[^>]*>', r'<h3 id="\1">', h).replace("</h1>", "</h3>")
 
 # ---- figures and downloads
-R = json.loads(read(ROOT, "figures", "results.json"))
 for sub in ("figures", "downloads"):
     os.makedirs(os.path.join(HERE, sub), exist_ok=True)
 for f in os.listdir(os.path.join(ROOT, "figures")):
@@ -46,8 +44,6 @@ for rel in DOWNLOADS:
 # ---- fill the template
 t = read(HERE, "template.html")
 t = t.replace("{{ASSIGNMENT}}", h)
-t = t.replace("{{VFM0}}", json.dumps([round(v, 3) for v in R["lam0.0"]["value_per_1000"]]))
-t = t.replace("{{VFM2}}", json.dumps([round(v, 3) for v in R["lam0.2"]["value_per_1000"]]))
 with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8", newline="\n") as f:
     f.write(t)
 print("wrote index.html", len(t))

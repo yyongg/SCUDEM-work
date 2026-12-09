@@ -14,7 +14,7 @@
 
 \ifdefined\withsolutions
   \newenvironment{solution}{\par\smallskip\def\FrameCommand{{\color{solrule}\vrule width 3pt}\colorbox{solbg}}%
-    \MakeFramed{\advance\hsize-\width\FrameRestore}\noindent\textbf{Solution.}\ }{\endMakeFramed\par}
+    \MakeFramed{\advance\hsize-\width\FrameRestore}\noindent\emph{Solution.}\ }{\endMakeFramed\par}
   \newcommand{\doctitle}{Solutions}
 \else
   \usepackage{comment}
@@ -42,18 +42,20 @@ reasoning where you cannot, check a numerical solver, and finally turn the model
 recommendation.
 
 \subsection*{Learning objectives}
-By the end of this assignment you should be able to:
-\begin{enumerate}[label=\textbf{LO\arabic*.}, leftmargin=3.2em]
-  \item Solve a first-order \textbf{linear} ODE with piecewise-constant forcing (integrating factor /
-        exponential approach to equilibrium) and read off its equilibrium and time constants.
-  \item Analyse a first-order \textbf{nonlinear autonomous} ODE with a \textbf{phase line}: find fixed
-        points, classify stability by linearisation (including a non-hyperbolic point), and solve it
-        exactly by \textbf{separation of variables}.
-  \item Implement \textbf{forward Euler} for a one-way coupled system, verify its order of
-        convergence, and use an integral objective to make and defend a cost--benefit decision.
+The assignment is built around three learning objectives, and each problem lists the ones it
+practises. By the end of it you should be able to:
+\begin{enumerate}[label=LO\arabic*., leftmargin=3.2em]
+  \item solve a first-order linear ODE with piecewise-constant forcing (integrating factor, or
+        exponential approach to equilibrium) and read off its equilibrium and time constants;
+  \item analyse a first-order nonlinear autonomous ODE with a phase line: find its fixed points,
+        classify their stability by linearisation (including a non-hyperbolic point), and solve it
+        exactly by separation of variables;
+  \item implement forward Euler for a one-way coupled system, verify its order of convergence, and
+        use an integral objective to make and defend a cost--benefit decision.
 \end{enumerate}
-\noindent Estimated time: 3--4 hours. Problems 1--4 are pencil-and-paper; 5--6 use
-\texttt{starter\_code.py}; Problem 7 is an optional challenge.
+\noindent Plan on three to four hours. Problems 1--4 are pencil and paper, Problems 5 and 6 use
+\texttt{starter\_code.py}, and Problem 7 is an optional challenge for those who want to see the
+policy result explained analytically.
 
 \section*{The model}
 Let $t$ be the student's age in years, $5\le t\le 25$. Grade $g$ ($g=0$ is kindergarten, $g=12$ is
@@ -88,6 +90,10 @@ $N_c$ & students per class & 22 & -- \\ \bottomrule
 
 % =====================================================================================
 \section*{Problem 1 \;--\; Reading the model (LO1, LO2)}
+Before solving anything, it pays to understand what each piece of the model is for. A good test of
+whether a term belongs in a model is to delete it and ask what goes wrong, and a good test of
+whether the equations are consistent is to check their units. Rescaling time then shows how few
+numbers actually control the behaviour.
 \begin{enumerate}
 \item For each term of \eqref{eq:E} and \eqref{eq:P}, say in one sentence what it does physically,
       and what would change in the student's behaviour if you deleted it.
@@ -99,7 +105,7 @@ $N_c$ & students per class & 22 & -- \\ \bottomrule
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} In \eqref{eq:E}, $r\,u\,s_g$ is a \emph{build-up rate}: it is only non-zero when trained
+(a) In \eqref{eq:E}, $r\,u\,s_g$ is a \emph{build-up rate}: it is only non-zero when trained
 teachers are present, and grows with how many are trained ($u$) and how responsive the student is
 ($s_g$). The factor $(\varepsilon-E)$ is a \emph{ceiling}: build-up slows as engagement approaches
 its maximum. Without it $E$ could grow without bound. The term $-\lambda E$ is \emph{fading}: engagement
@@ -112,11 +118,11 @@ effect}: students who already know more learn faster, so small early leads compo
 engagement boost; $E=0.43$ makes the growth rate 43\% larger. Deleting $(1+E)$ would decouple the
 equations and training would have no effect.
 
-\textbf{(b)} $E,P,u,s_g,\varepsilon,\theta$ are dimensionless, so every term on the right of both
+(b) $E,P,u,s_g,\varepsilon,\theta$ are dimensionless, so every term on the right of both
 equations has units of $r$, $\lambda$ or $n$, i.e.\ 1/yr, matching $\dd E/\dd t$ and $\dd P/\dd t$.
 $J$ is a time integral of a dimensionless quantity, hence ``potential-years''.
 
-\textbf{(c)} With $\dd/\dd t = n\,\dd/\dd T$,
+(c) With $\dd/\dd t = n\,\dd/\dd T$,
 \[
 \frac{\dd E}{\dd T} = \kappa\,u\,(1-E) - \Lambda E,\qquad
 \frac{\dd P}{\dd T} = (1+E)\,P^\theta(1-P),\qquad \kappa=\frac{r s_g}{n}=0.6,\;\; \Lambda=\frac{\lambda}{n}=0.8 .
@@ -129,7 +135,10 @@ many years. This separation of time scales is why the order in which grades are 
 
 % =====================================================================================
 \section*{Problem 2 \;--\; Engagement is a linear ODE (LO1)}
-Throughout this problem use the base parameters.
+Because $u(t)$ is constant within each school year, equation \eqref{eq:E} is a linear ODE with
+constant coefficients on every year, and it can be solved exactly one piece at a time. This is the
+same mathematics as a capacitor charging and discharging through a resistor. Throughout this
+problem use the base parameters.
 \begin{enumerate}
 \item Suppose a student's teachers are trained for a block of years starting at age $t_\text{on}$ with
       $E(t_\text{on})=0$. Solve \eqref{eq:E} with $u=1$. Identify the equilibrium $E^\ast$ and the time
@@ -145,7 +154,7 @@ Throughout this problem use the base parameters.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} With $u=1$, \eqref{eq:E} is linear with constant coefficients:
+(a) With $u=1$, \eqref{eq:E} is linear with constant coefficients:
 $\dot E + (r s_g+\lambda)E = r s_g \varepsilon$. Its equilibrium (set $\dot E=0$) and the decaying
 homogeneous solution give
 \[
@@ -156,22 +165,22 @@ E^\ast = \frac{r s_g\,\varepsilon}{r s_g+\lambda}=\frac{0.15}{0.35}=0.429,\qquad
 Note that $E^\ast<\varepsilon$: fading always ``steals'' part of the ceiling. The equilibrium of
 $0.43$ matches the plateau in the full simulation.
 
-\textbf{(b)} With $u=0$ the equation is $\dot E=-\lambda E$, so
+(b) With $u=0$ the equation is $\dot E=-\lambda E$, so
 $E(t)=E(t_\text{off})\,e^{-\lambda(t-t_\text{off})}$ with $\tau_\text{off}=1/\lambda=5$ yr. It is longer
 than $\tau_\text{on}$ because during training two processes (build-up and fading) both push $E$ toward
 equilibrium, while afterwards only fading acts. Engagement rises quickly and leaves slowly.
 
-\textbf{(c)} Peak $=E^\ast(1-e^{-3/2.857}) = 0.429(1-0.350)=0.279$. Ten years later,
+(c) Peak $=E^\ast(1-e^{-3/2.857}) = 0.429(1-0.350)=0.279$. Ten years later,
 $0.279\,e^{-0.2\cdot 10}=0.279\cdot0.135=0.038$. These match the circles (closed form) on the
 simulated curves in the Problem~5 figure.
 
-\textbf{(d)} At $E=0$, $\dot E = r u s_g \varepsilon\ge 0$, so $E$ cannot cross below zero. At
+(d) At $E=0$, $\dot E = r u s_g \varepsilon\ge 0$, so $E$ cannot cross below zero. At
 $E=E^\ast$, $\dot E = r u s_g(\varepsilon-E^\ast)-\lambda E^\ast \le r s_g(\varepsilon-E^\ast)-\lambda E^\ast=0$ for
 any $u\le1$, so $E$ cannot cross above $E^\ast$ either. In finite time the approach from below is
 never complete (exponential approach), so $E<E^\ast$ strictly. This makes $E^\ast$ the most a district
 can ever buy, however many grades it trains.
 
-\textbf{(e)} $E(18)/E^\ast = 1-e^{-13/2.857}=1-e^{-4.55}=0.989$. The simulation gives
+(e) $E(18)/E^\ast = 1-e^{-13/2.857}=1-e^{-4.55}=0.989$. The simulation gives
 $E(18)=0.424$, i.e.\ 98.9\%. After about $3\tau_\text{on}\approx 9$ years engagement is saturated,
 which is an early hint that training \emph{late} grades on top of earlier ones adds little extra
 engagement.
@@ -179,7 +188,9 @@ engagement.
 
 % =====================================================================================
 \section*{Problem 3 \;--\; Phase line for potential (LO2)}
-Treat $E$ as a constant in \eqref{eq:P} and write $f(P)=n(1+E)P^\theta(1-P)$.
+The potential equation \eqref{eq:P} is nonlinear, so a closed form for a general training plan is
+out of reach. A phase line still tells us almost everything qualitatively. Treat $E$ as a constant in
+\eqref{eq:P} and write $f(P)=n(1+E)P^\theta(1-P)$.
 \begin{enumerate}
 \item Sketch $f(P)$ on $[0,1]$ for $E=0$ and $E=E^\ast$. Mark the fixed points and arrows.
 \item Classify $P=1$ by linearisation and find the time constant of the final approach to full
@@ -191,27 +202,27 @@ Treat $E$ as a constant in \eqref{eq:P} and write $f(P)=n(1+E)P^\theta(1-P)$.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} See the left panel below. $f\ge0$ on $[0,1]$ with zeros only at $P=0$ and $P=1$,
+(a) See the left panel below. $f\ge0$ on $[0,1]$ with zeros only at $P=0$ and $P=1$,
 so all arrows point right. Engagement multiplies the curve by $(1+E)$: the fixed points do not
 move, but the flow is faster everywhere. (The right panel shows the full coupled system in the $(P,E)$ plane.)
 
 \centerline{\includegraphics[width=0.97\linewidth]{fig2_phase.png}}
 
 
-\textbf{(b)} $f'(P)=n(1+E)\left[\theta P^{\theta-1}(1-P)-P^\theta\right]$, so $f'(1)=-n(1+E)<0$:
+(b) $f'(P)=n(1+E)\left[\theta P^{\theta-1}(1-P)-P^\theta\right]$, so $f'(1)=-n(1+E)<0$:
 \emph{stable}. Near $P=1$, $1-P\propto e^{-n(1+E)t}$, with time constant $1/n=4$ yr for $E=0$ and
 $1/(1.43n)=2.8$ yr for $E=E^\ast$.
 
-\textbf{(c)} $f'(0)=0$ for $\theta>1$, so the fixed point is \emph{non-hyperbolic} and linearisation
+(c) $f'(0)=0$ for $\theta>1$, so the fixed point is \emph{non-hyperbolic} and linearisation
 says nothing. Keep the leading term instead: $\dot P\approx n(1+E)P^{\theta}>0$ for small $P>0$, so
 any positive potential moves away from 0: $P=0$ is \emph{unstable}, but only algebraically, not
 exponentially. Near zero the growth is extremely slow. That is the ``slow start'' of the baseline curve.
 
-\textbf{(d)} $f'(P)=0 \Rightarrow \theta(1-P)=P \Rightarrow P_\text{max}=\theta/(\theta+1)=0.6$,
+(d) $f'(P)=0 \Rightarrow \theta(1-P)=P \Rightarrow P_\text{max}=\theta/(\theta+1)=0.6$,
 independent of $E$ (it only rescales $f$). The maximum rate is $n(1+E)(0.6)^{1.5}(0.4)=0.046(1+E)$
 per year.
 
-\textbf{(e)} Since $f$ increases from 0 up to $P=0.6$, a student who is pushed a little further right
+(e) Since $f$ increases from 0 up to $P=0.6$, a student who is pushed a little further right
 early on then moves faster \emph{under their own power} for every year that follows. A lead gained at
 age 6 is amplified for nearly 20 years; a lead gained at 17 has little time to compound before
 the horizon $t=25$. Problem 7 makes this precise.
@@ -219,6 +230,9 @@ the horizon $t=25$. Problem 7 makes this precise.
 
 % =====================================================================================
 \section*{Problem 4 \;--\; The baseline student exactly (LO2)}
+The untrained student has $E\equiv0$, so equation \eqref{eq:B} is autonomous and separable. Solving it
+exactly gives a reference curve that the numerical solver in Problem 5 must reproduce, and comparing
+it with a simpler approximation shows which factor of the model matters when.
 \begin{enumerate}
 \item With $\theta=3/2$, separate variables in \eqref{eq:B} and use the substitution $w=\sqrt{B}$ and
       partial fractions to show that
@@ -234,7 +248,7 @@ the horizon $t=25$. Problem 7 makes this precise.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} Separating,
+(a) Separating,
 $\displaystyle\int \frac{\dd B}{B^{3/2}(1-B)} = \int n\,\dd t$. With $B=w^2$, $\dd B=2w\,\dd w$:
 \[
 \int\frac{2w\,\dd w}{w^3(1-w^2)} = 2\int\left(\frac{1}{w^2}+\frac{1}{1-w^2}\right)\dd w
@@ -242,28 +256,30 @@ $\displaystyle\int \frac{\dd B}{B^{3/2}(1-B)} = \int n\,\dd t$. With $B=w^2$, $\
 \]
 using $\frac{1}{w^2(1-w^2)}=\frac{1}{w^2}+\frac{1}{1-w^2}$ and
 $\int\frac{\dd w}{1-w^2}=\tfrac12\ln\frac{1+w}{1-w}$. Imposing $B(5)=P_0$ fixes $C$ and gives the
-result. The solution is \emph{implicit}: it gives $t(B)$, not $B(t)$, which is perfectly good for
-plotting (left panel below, where it agrees with Euler to within $4\times10^{-4}$).
+result. The solution is \emph{implicit}: it gives $t(B)$, not $B(t)$, but that is perfectly good for
+plotting, since one can tabulate $t$ for a range of $B$ values. Plotted this way it agrees with the
+Euler solution of Problem 5 to within $4\times10^{-4}$, which makes it a useful check on the code.
 
-\textbf{(b)} $F(0.1) = -6.325+0.655 = -5.670$, $F(0.5)=-2.828+1.763=-1.066$, so
+(b) $F(0.1) = -6.325+0.655 = -5.670$, $F(0.5)=-2.828+1.763=-1.066$, so
 $t = 5 + 4.604/0.25 = 23.4$ yr. Without training a student is only halfway to full potential at 23.
 
-\textbf{(c)} Constant $E$ just rescales time: $\dd P/\dd[(1+E)t]$ satisfies the baseline equation. So
+(c) Constant $E$ just rescales time: $\dd P/\dd[(1+E)t]$ satisfies the baseline equation. So
 $t-5$ shrinks by the factor $1+E^\ast=1.43$: $t = 5+18.4/1.43 = 17.9$ yr, i.e.\ by graduation. A
 permanently engaged student gains about 5.5 years.
 
-\textbf{(d)} $\int B^{-3/2}\dd B = n\,\dd t$ gives $B(t)=\left(P_0^{-1/2}-\tfrac{n}{2}(t-5)\right)^{-2}$,
-which blows up when $t = 5 + 2/(n\sqrt{P_0}) = 30.3$ yr. It tracks the exact solution well while
-$B\lesssim0.2$ (dotted). Conclusion: $P^\theta$ controls the slow, self-accelerating early
-phase; $(1-P)$ only matters later, and is what prevents the runaway.
-
-\centerline{\includegraphics[width=0.97\linewidth]{fig3_verification.png}}
+(d) $\int B^{-3/2}\dd B = n\,\dd t$ gives $B(t)=\left(P_0^{-1/2}-\tfrac{n}{2}(t-5)\right)^{-2}$,
+which blows up when $t = 5 + 2/(n\sqrt{P_0}) = 30.3$ yr. Plotted next to the exact solution, it
+tracks it closely while $B\lesssim0.2$ and then pulls away. The comparison shows that $P^\theta$
+controls the slow, self-accelerating early phase, while $(1-P)$ only matters later, where it is what
+prevents the runaway.
 
 \end{solution}
 
 % =====================================================================================
 \section*{Problem 5 \;--\; Numerical solution (LO3)}
-Open \texttt{starter\_code.py}.
+With the pieces understood, we now solve the full coupled system numerically. Forward Euler is
+enough here, but only if we check that it is accurate enough for the decision we want to make. Open
+\texttt{starter\_code.py}, which has a \texttt{TODO} for each part.
 \begin{enumerate}
 \item Complete \texttt{simulate} with forward Euler ($\Delta t=0.01$ yr). Plot $E(t)$ and $P(t)$, with
       $B(t)$, for the plans K--2, 6--8, 10--12 and all of K--12. Overlay your Problem~2 formula on the
@@ -275,35 +291,34 @@ Open \texttt{starter\_code.py}.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} The plots should look like this:
+(a) The plots should look like the figure below.
 
 \centerline{\includegraphics[width=0.97\linewidth]{fig1_trajectories.png}}
- Engagement rises to 0.279 during each
+
+\noindent Engagement rises to 0.279 during each
 three-year block and then fades with $\tau=5$ yr; full training plateaus at 0.424. The closed-form
 curve from Problem~2 lies on the Euler curve to plotting accuracy. That is a good first check of the code.
 
-\textbf{(b)} With the trapezoid rule:
-\begin{center}
-\begin{tabular}{lcccc}\toprule
-Plan & K--2 & 6--8 & 10--12 & K--12 \\ \midrule
-$J$ (potential-years) & 0.776 & 0.546 & 0.342 & 2.155 \\
-$P(25)$ & 0.656 & 0.652 & 0.643 & 0.823 \\ \bottomrule
-\end{tabular}
-\end{center}
-($B(25)=0.572$.) The three-year blocks finish at almost the same potential, but K--2 is worth
+(b) Using the trapezoid rule, the benefit is $J=0.776$ potential-years for K--2, $0.546$ for
+6--8, $0.342$ for 10--12 and $2.155$ for all of K--12. At age 25 the same students have potential
+$0.656$, $0.652$, $0.643$ and $0.823$, against $0.572$ for the baseline. The three-year blocks
+therefore finish at almost the same potential, but K--2 is worth
 $0.776/0.342\approx2.3$ times as much as 10--12, because $J$ integrates the \emph{lead} over time and the
 K--2 student is ahead for many more years. Looking only at the final state would have hidden this.
 
-\textbf{(c)} Halving $\Delta t$ halves the error; a log--log fit gives slope $\approx1.0$, the
+(c) Halving $\Delta t$ halves the error; a log--log fit gives slope $\approx1.0$, the
 first-order behaviour expected of forward Euler (local error $O(\Delta t^2)$, global $O(\Delta t)$).
 At $\Delta t=0.01$ the error in $J$ is about $8\times10^{-4}$ ($0.1\%$), roughly 100 times smaller than
-the gaps between grades in Problem~6, so the rankings are trustworthy. (The right panel of the Problem~4 figure
-compares against an RK45 reference.) Grid-aligned switching matters here: $u(t)$ jumps on whole
+the gaps between grades in Problem~6, so the rankings are trustworthy. (The error here is measured
+against an RK45 reference solution with a relative tolerance of $10^{-11}$; the fitted slope is
+1.00.) Grid-aligned switching matters here: $u(t)$ jumps on whole
 years, and $\Delta t=0.01$ lands on them exactly.
 \end{solution}
 
 % =====================================================================================
 \section*{Problem 6 \;--\; From model to recommendation (LO3)}
+A model is only useful to the district if it becomes a recommendation. In this problem you attach a
+cost to every plan, search all of them, and decide what to tell a district with a fixed budget.
 \begin{enumerate}
 \item One trained teacher is shared by a class of $N_c$ students, and a student has one teacher per
       grade. Write the training cost per student for a plan with $k$ trained grades and coverage $u$.
@@ -320,46 +335,41 @@ years, and $\Delta t=0.01$ lands on them exactly.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} $\text{cost} = k\,u\,C/N_c = k\,u\,(\$2000/22)=\$90.91\,k u$. Full K--12 training is
+(a) $\text{cost} = k\,u\,C/N_c = k\,u\,(\$2000/22)=\$90.91\,k u$. Full K--12 training is
 $13\times\$90.91=\$1{,}182$ per student.
 
-\textbf{(b)} Value for money falls monotonically with grade (right panels below):
-\begin{center}
-\begin{tabular}{lccc}\toprule
-& K & grade 12 & ratio \\ \midrule
-$\lambda=0.2$ & 3.17 & 1.15 & 2.8$\times$ \\
-$\lambda=0$ & 9.61 & 1.82 & 5.3$\times$ \\ \bottomrule
-\end{tabular}
-\end{center}
-When engagement never fades, an early investment keeps paying for the whole horizon, so the
+(b) Value for money falls steadily with grade (right panel of the figure below, for
+$\lambda=0.2$). With fading, kindergarten returns 3.17 potential-years per \$1{,}000 against 1.15
+for grade 12, a ratio of 2.8. Without fading the figures are 9.61 and 1.82, a ratio of 5.3. When engagement never fades, an early investment keeps paying for the whole horizon, so the
 advantage of kindergarten is larger. Fading shortens the ``memory'' of every investment to about
 $1/\lambda=5$ years and evens grades out, but early grades still win.
 
-\textbf{(c)} The cloud forms 14 vertical stripes (cost only depends on how many grades are trained).
+(c) The cloud forms 14 vertical stripes (cost only depends on how many grades are trained).
 The top of each stripe is the best plan at that budget. Every one of them is built from the earliest
 grades: K; K,1; K,1,2; K,1,2,4; K,1,2,3,5; and so on.
 
 \centerline{\includegraphics[width=0.97\linewidth]{fig5_cost_benefit_lam02.png}}
-\centerline{\includegraphics[width=0.97\linewidth]{fig4_cost_benefit_lam00.png}}
 
-
-\textbf{(d)} \$400 buys 4 grades (\$363.64). The best is K,1,2,4 with $J=0.988$, but the contiguous K,1,2,3
+(d) \$400 buys 4 grades (\$363.64). The best is K,1,2,4 with $J=0.988$, but the contiguous K,1,2,3
 gives $J=0.986$: a 0.15\% difference, far below the model's real uncertainty. The small gap comes from
 the ceiling $(\varepsilon-E)$: a gap year lets engagement fade a little, so the next trained year
-builds more efficiently. \textbf{Recommendation: train K--3.} It is effectively optimal and simpler to
-run. It delivers $J=0.99$ potential-years, about $2.1\times$ the $0.48$ from spending the same
+builds more efficiently. We would therefore recommend training K--3, which is effectively optimal
+and simpler to run. It delivers $J=0.99$ potential-years, about $2.1\times$ the $0.48$ from spending the same
 money on grades 9--12.
 
-\textbf{(e)} Good answers include: (i) $J$ is in ``potential-years'', an abstract unit not yet
-calibrated to test scores or earnings, so ratios are more meaningful than magnitudes; (ii) $\lambda$
-and $s_g$ are not measured and $s_g$ is assumed equal across grades. If older students are much more
-responsive, the ranking could shift; (iii) the model is deterministic and ignores peer effects and
-teacher quality variation.
+(e) Several answers are reasonable. The most important is that $J$ is measured in
+``potential-years'', an abstract unit not yet calibrated to test scores or earnings, so ratios
+between plans are more meaningful than their magnitudes. Another is that $\lambda$ and $s_g$ are not
+measured, and $s_g$ is assumed equal in every grade; if older students were much more responsive,
+the ranking itself could shift. A third is that the model is deterministic and ignores peer effects
+and variation in teacher quality.
 \end{solution}
 
 % =====================================================================================
 \section*{Problem 7 \;--\; Challenge: why early wins, analytically (LO2, LO3)}
-Write $P=B+\delta$ and assume engagement is small enough that $\delta\ll B$.
+Problems 3 and 6 suggest that early training wins because early leads compound. This challenge
+makes that argument precise with a linearisation. Write $P=B+\delta$ and assume engagement is small
+enough that $\delta\ll B$.
 \begin{enumerate}
 \item Linearise \eqref{eq:P} about $B(t)$ to get $\dot\delta = a(t)\,\delta + n\,g(B)\,E(t)$, and give
       $a(t)$ and $g(B)$.
@@ -371,11 +381,11 @@ Write $P=B+\delta$ and assume engagement is small enough that $\delta\ll B$.
 \end{enumerate}
 
 \begin{solution}
-\textbf{(a)} Expanding to first order in $\delta$ and $E$ (dropping $E\delta$):
+(a) Expanding to first order in $\delta$ and $E$ (dropping $E\delta$):
 $a(t)=n\left[\theta B^{\theta-1}(1-B)-B^\theta\right]$ (the slope $f'(B)$ from Problem 3) and
 $g(B)=B^\theta(1-B)$.
 
-\textbf{(b)} With $\Phi(t,s)=\exp\int_s^t a(\sigma)\dd\sigma$ and $\delta(5)=0$,
+(b) With $\Phi(t,s)=\exp\int_s^t a(\sigma)\dd\sigma$ and $\delta(5)=0$,
 $\delta(t)=\int_5^t \Phi(t,s)\,n\,g(B(s))\,E(s)\,\dd s$. Integrating over $t\in[5,25]$ and swapping the
 order of integration gives
 \[
@@ -385,13 +395,12 @@ w(s)=\underbrace{n\,g\big(B(s)\big)}_{\text{immediate boost}}\;\underbrace{\int_
 A unit of engagement at age $s$ first raises the growth rate by $n g(B(s))$. That small lead is then
 carried, and amplified by the Matthew effect ($a>0$ while $B<0.6$), until age 25.
 
-\textbf{(c)} See the figure below. The immediate boost \emph{increases} with age (older baseline
-students have a larger $g(B)$), but the amplified horizon falls much faster, so $w(s)$ is largest at
-$s=5$ and decreases steadily. Training kindergarten puts engagement where $w$ is largest.
-The linear prediction matches the full nonlinear $J$ for every single grade within 2.2\%,
-and reproduces the monotone ranking. This is the analytic reason behind the policy result.
-
-\centerline{\includegraphics[width=0.97\linewidth]{fig6_sensitivity_kernel.png}}
+(c) Computing the two factors separately is the most informative way to do this. The immediate
+boost \emph{increases} with age, because older baseline students have a larger $g(B)$, but the
+amplified horizon falls much faster, so $w(s)$ is largest at $s=5$ and decreases steadily to zero at
+$s=25$. Training kindergarten therefore puts engagement where $w$ is largest. Integrating $w(s)E(s)$
+for each single-grade plan reproduces the full nonlinear $J$ from Problem 6(b) to within 2.2\% for
+every grade, along with its monotone ranking. This is the analytic reason behind the policy result.
 
 \end{solution}
 
